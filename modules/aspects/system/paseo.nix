@@ -296,7 +296,11 @@
       };
       programs.nh.clean.enable = lib.mkForce false;
 
-      services.tailscale.enable = true;
+      services.tailscale = {
+        enable = true;
+        extraSetFlags = ["--accept-routes=true"];
+        useRoutingFeatures = "client";
+      };
 
       # Serve is tailnet-only; Paseo itself stays bound to loopback.
       # Retry until the guest is authenticated and HTTPS is available.
