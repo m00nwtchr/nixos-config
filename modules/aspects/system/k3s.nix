@@ -213,7 +213,7 @@
             "--snat-subnet-routes=false"
           ];
         };
-        systemd.services.tailscaled.serviceConfig.Environment = ["TS_DEBUG_MTU=1420"];
+        # systemd.services.tailscaled.serviceConfig.Environment = ["TS_DEBUG_MTU=1420"];
 
         boot.kernelModules = [
           "ip6_tables"
