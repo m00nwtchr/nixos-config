@@ -15,7 +15,7 @@ creation_rules:
   - path_regex: ^secrets/k3s\.yaml$
     key_groups:
       - pgp: [*personal]
-        age: [*ganymede, *beacon]
+        age: [*ganymede, *beacon, *kepler]
 
   - path_regex: ^secrets/.*\.(yaml|json|env|ini|txt)$
     key_groups:
