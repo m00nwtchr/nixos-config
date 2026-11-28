@@ -11,51 +11,166 @@
       config,
       osConfig,
       ...
-    }: {
-      home.packages = with pkgs; [
-        zsh-powerlevel10k
+    }: let
+      scriptsDir = "${self}/home/m00n/zsh/scripts";
+      functionsDir = "${self}/home/m00n/zsh/site-functions";
 
-        sops
+      regularFiles = dir:
+        lib.filterAttrs
+        (name: type: type == "regular" && !lib.hasPrefix "." name)
+        (builtins.readDir dir);
 
-        ripgrep
-        jq
-        yq-go
+      hasCompletions = content:
+        lib.any
+        (line:
+          builtins.match
+          "[[:space:]]*completions[[:space:]]*\\(\\)[[:space:]]*\\{.*"
+          line
+          != null)
+        (lib.splitString "\n" content);
 
-        zip
-        unzip
-        xz
-        p7zip
-        gnutar
-        zstd
+      scripts =
+        lib.mapAttrsToList
+        (filename: _: let
+          name = lib.removeSuffix ".sh" (
+            lib.removeSuffix ".zsh" filename
+          );
 
-        ldns
-        socat
-        nmap
+          source = scriptsDir + "/${filename}";
+          content = builtins.readFile source;
+          lines = lib.splitString "\n" content;
 
-        file
-        which
-        tree
-        gnused
-        gawk
+          isNixScript =
+            lib.hasPrefix
+            "#!/usr/bin/env nix"
+            (builtins.head lines);
 
-        nix-output-monitor
+          nixHeader =
+            if isNixScript
+            then
+              builtins.match
+              "#! nix shell (.*) --command (bash|zsh)"
+              (lib.elemAt lines 1)
+            else null;
 
-        strace
-        ltrace
-        lsof
+          interpreter =
+            if nixHeader != null
+            then pkgs.${lib.elemAt nixHeader 1}
+            else null;
 
-        fastfetch
-        htop
-        iotop
-        iftop
-        powertop
+          runtimeDeps =
+            if nixHeader != null
+            then
+              map
+              (ref:
+                if lib.hasPrefix "nixpkgs#" ref
+                then
+                  lib.attrByPath
+                  (lib.splitString "." (lib.removePrefix "nixpkgs#" ref))
+                  (throw "Unknown package: ${ref}")
+                  pkgs
+                else throw "Unsupported package reference: ${ref}")
+              (lib.filter
+                (s: s != "")
+                (lib.splitString " " (lib.elemAt nixHeader 0)))
+            else [];
+        in
+          assert lib.assertMsg
+          (!isNixScript || nixHeader != null)
+          "Invalid Nix shebang in ${filename}";
+            pkgs.runCommand name {
+              nativeBuildInputs =
+                (with pkgs; [
+                  installShellFiles
+                  makeWrapper
+                  bash
+                  zsh
+                ])
+                ++ runtimeDeps;
+            } ''
+              install -Dm755 ${source} "$out/bin/${name}"
 
-        sysstat
-        lm_sensors
-        ethtool
-        pciutils
-        usbutils
-      ];
+              ${
+                if isNixScript
+                then ''
+                  sed -i '1c\#!${lib.getExe interpreter}' "$out/bin/${name}"
+                  sed -i '2d' "$out/bin/${name}"
+                ''
+                else ''
+                  patchShebangs "$out/bin"
+                ''
+              }
+
+              ${lib.optionalString (hasCompletions content) ''
+                "$out/bin/${name}" --completions zsh > completion.zsh
+                test -s completion.zsh
+
+                installShellCompletion \
+                  --cmd ${lib.escapeShellArg name} \
+                  --zsh completion.zsh
+              ''}
+
+              ${lib.optionalString isNixScript ''
+                wrapProgram "$out/bin/${name}" \
+                  --prefix PATH : ${lib.makeBinPath runtimeDeps}
+              ''}
+            '')
+        (regularFiles scriptsDir);
+
+      siteFunctions =
+        lib.mapAttrs'
+        (name: _:
+          lib.nameValuePair
+          (lib.removeSuffix ".zsh" name)
+          (builtins.readFile (functionsDir + "/${name}")))
+        (regularFiles functionsDir);
+    in {
+      home.packages = with pkgs;
+        [
+          zsh-powerlevel10k
+
+          sops
+
+          ripgrep
+          jq
+          yq-go
+
+          zip
+          unzip
+          xz
+          p7zip
+          gnutar
+          zstd
+
+          ldns
+          socat
+          nmap
+
+          file
+          which
+          tree
+          gnused
+          gawk
+
+          nix-output-monitor
+
+          strace
+          ltrace
+          lsof
+
+          fastfetch
+          htop
+          iotop
+          iftop
+          powertop
+
+          sysstat
+          lm_sensors
+          ethtool
+          pciutils
+          usbutils
+        ]
+        ++ scripts;
 
       programs.zsh = {
         enable = true;
@@ -115,10 +230,7 @@
           k9s = "sofka";
         };
 
-        siteFunctions = {
-          kpatch_all_ns = builtins.readFile ../../../home/m00n/zsh/site-functions/kpatch_all_ns.zsh;
-          _kpatch_all_ns = builtins.readFile ../../../home/m00n/zsh/site-functions/_kpatch_all_ns.zsh;
-        };
+        inherit siteFunctions;
       };
 
       programs.direnv = {
