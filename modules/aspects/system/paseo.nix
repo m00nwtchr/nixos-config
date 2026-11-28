@@ -44,6 +44,7 @@
         hostnames = [".ts.net"];
         inheritUserEnvironment = true;
         environment = {
+          PASEO_CORS_ORIGINS = "https://paseo.naktis.eu";
           HOME = "/home/paseo";
           SHELL = lib.getExe pkgs.bashInteractive;
           HERMES_HOME = "/home/paseo/.hermes";
