@@ -68,12 +68,14 @@
 
       k3sConfig =
         {
-          node-name = "m00nsrv";
+          node-name = cfg.node.name;
           node-ip = nodeIPs;
           # node-external-ip = nodeExternalIPs;
 
+          node-label = cfg.node.labels;
+          node-taint = cfg.node.taints;
+
           container-runtime-endpoint = "unix:///var/run/containerd/containerd.sock";
-          etcd-expose-metrics = true;
 
           kubelet-arg = [
             "make-iptables-util-chains=false"
@@ -100,7 +102,9 @@
             disable-network-policy = true;
             disable-kube-proxy = true;
 
-            tls-san = "k8s.${domain}";
+            tls-san = ["k8s.${domain}" config.networking.hostName];
+
+            etcd-expose-metrics = true;
 
             kube-apiserver-arg = let
               authConfigYaml = yaml.generate "k8s-auth-config" authConfig;
@@ -142,12 +146,24 @@
         };
 
         node = {
+          name = lib.mkOption {
+            type = lib.types.str;
+            default = config.networking.hostName;
+          };
+
+          labels = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [];
+          };
+
+          taints = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [];
+          };
+
           podCIDRs = lib.mkOption {
             type = lib.types.listOf lib.types.str;
-            default = [
-              "2001:cafe:42::/64"
-              "10.42.0.0/24"
-            ];
+            default = [];
           };
 
           advertisedRoutes = lib.mkOption {
@@ -189,9 +205,12 @@
 
         services.tailscale = {
           enable = true;
+          useRoutingFeatures = "both";
+
           extraSetFlags = [
             "--advertise-routes=${advertisedRoutes}"
             "--accept-routes"
+            "--snat-subnet-routes=false"
           ];
         };
         systemd.services.tailscaled.serviceConfig.Environment = ["TS_DEBUG_MTU=1420"];
@@ -227,9 +246,12 @@
               # "io.containerd.cri.v1.images" = {
               # 	snapshotter = "zfs";
               # };
-              "io.containerd.grpc.v1.cri".containerd = {
-                snapshotter = "zfs";
-                default_runtime_name = "crun";
+
+              "io.containerd.cri.v1.images" = {
+                snapshotter =
+                  if config.boot.supportedFilesystems.zfs or false
+                  then "zfs"
+                  else "overlayfs";
               };
 
               "io.containerd.snapshotter.v1.zfs" = {
@@ -258,12 +280,17 @@
 
         sops.secrets."k3s/token".sopsFile = "${toString inputs.self}/secrets/k3s.yaml";
 
-        systemd.services.k3s.path = [pkgs.nftables];
+        systemd.services.k3s = {
+          path = [pkgs.nftables];
+
+          wants = ["tailscaled.service"];
+          after = ["tailscaled.service"];
+        };
 
         services.k3s = {
           enable = true;
           package = pkgs.k3s;
-          role = "server";
+          role = lib.mkDefault "server";
           tokenFile = config.sops.secrets."k3s/token".path;
 
           gracefulNodeShutdown.enable = false;

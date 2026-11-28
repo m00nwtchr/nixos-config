@@ -404,12 +404,21 @@
       '';
 
       services.k3s.node = {
+        name = "m00nsrv";
+
+        labels = [
+          "naktis.eu/edge=true"
+        ];
+
         podCIDRs = [
           "2001:cafe:42::/64"
           "10.42.0.0/24"
         ];
 
-        advertisedRoutes = [];
+        advertisedRoutes = [
+          "2a02:a313:43e4:7080::7dc5/128"
+          "192.168.0.10/32"
+        ];
 
         ips = [
           "2a02:a313:43e4:7080::7dc5"

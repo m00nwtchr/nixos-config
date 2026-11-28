@@ -71,6 +71,8 @@
       # <system/gaming>
 
       <system/server>
+      <system/k3s>
+
       <system/paseo-tap>
       <hardware/ssh-tpm-agent>
 
@@ -104,6 +106,27 @@
       programs.nix-ld.libraries = [];
 
       services.tailscale.enable = true;
+
+      services.k3s = {
+        role = "agent";
+        serverAddr = "https://ganymede:6443";
+
+        node = {
+          podCIDRs = [
+            "2001:cafe:42:1::/64"
+            "10.42.1.0/24"
+          ];
+
+          ips = [
+            "fd7a:115c:a1e0::c701:a66c"
+            "100.72.166.108"
+          ];
+
+          externalIPs = [
+            # "2a02:a313:43e4:7080::7dc5"
+          ];
+        };
+      };
 
       services.ollama = {
         enable = false;
