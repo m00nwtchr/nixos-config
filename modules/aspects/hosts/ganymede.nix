@@ -225,6 +225,7 @@
       networking.hostId = lib.mkForce "8504e2ee";
 
       boot.kernelParams = [];
+      boot.kernelModules = [ "nct6775" "drivetemp" ];
 
       hardware.nvidia = {
         open = false;
@@ -341,10 +342,10 @@
             {
               name = ".";
               forward-addr = [
-                "2620:fe::fe#dns.quad9.net"
+                "9.9.9.9#dns.quad9.net"
+                "149.112.112.112#dns.quad9.net"
                 "2620:fe::9#dns.quad9.net"
-                "2606:4700:4700::1111#cloudflare-dns.com"
-                "2606:4700:4700::1001#cloudflare-dns.com"
+                "2620:fe::fe#dns.quad9.net"
               ];
               forward-tls-upstream = true;
               forward-first = false;
