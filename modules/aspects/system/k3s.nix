@@ -243,10 +243,6 @@
             version = 3;
 
             plugins = {
-              # "io.containerd.cri.v1.images" = {
-              # 	snapshotter = "zfs";
-              # };
-
               "io.containerd.cri.v1.images" = {
                 snapshotter =
                   if config.boot.supportedFilesystems.zfs or false
@@ -254,8 +250,16 @@
                   else "overlayfs";
               };
 
-              "io.containerd.snapshotter.v1.zfs" = {
-                pool_name = "rpool/containerd";
+              "io.containerd.transfer.v1.local" = {
+                unpack_config = [
+                  {
+                    platform = "linux/amd64";
+                    snapshotter =
+                      if config.boot.supportedFilesystems.zfs or false
+                      then "zfs"
+                      else "overlayfs";
+                  }
+                ];
               };
 
               "io.containerd.cri.v1.runtime" = {
