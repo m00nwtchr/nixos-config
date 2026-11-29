@@ -225,7 +225,7 @@
       networking.hostId = lib.mkForce "8504e2ee";
 
       boot.kernelParams = [];
-      boot.kernelModules = [ "nct6775" "drivetemp" ];
+      boot.kernelModules = ["nct6775" "drivetemp"];
 
       hardware.nvidia = {
         open = false;
@@ -419,6 +419,9 @@
         advertisedRoutes = [
           "2a02:a313:43e4:7080::7dc5/128"
           "192.168.0.10/32"
+
+          "fd42:78a5:2c09::200/120"
+          "192.168.0.192/26"
         ];
 
         ips = [
