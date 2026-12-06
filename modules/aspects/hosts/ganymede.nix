@@ -404,34 +404,42 @@
         runtimes = ["${pkgs.crun}/bin/crun"]
       '';
 
-      services.k3s.node = {
-        name = "m00nsrv";
-
-        labels = [
-          "naktis.eu/edge=true"
+      services.k3s = {
+        extraFlags = [
+          "--kube-controller-manager-arg=leader-elect=false"
+          "--kube-scheduler-arg=leader-elect=false"
+          "--kube-cloud-controller-manager-arg=leader-elect=false"
         ];
 
-        podCIDRs = [
-          "2001:cafe:42::/64"
-          "10.42.0.0/24"
-        ];
+        node = {
+          name = "m00nsrv";
 
-        advertisedRoutes = [
-          "2a02:a313:43e4:7080::7dc5/128"
-          "192.168.0.10/32"
+          labels = [
+            "naktis.eu/edge=true"
+          ];
 
-          "fd42:78a5:2c09::200/120"
-          "192.168.0.192/26"
-        ];
+          podCIDRs = [
+            "2001:cafe:42::/64"
+            "10.42.0.0/24"
+          ];
 
-        ips = [
-          "2a02:a313:43e4:7080::7dc5"
-          "192.168.0.10"
-        ];
+          advertisedRoutes = [
+            "2a02:a313:43e4:7080::7dc5/128"
+            "192.168.0.10/32"
 
-        externalIPs = [
-          "2a02:a313:43e4:7080::7dc5"
-        ];
+            "fd42:78a5:2c09::200/120"
+            "192.168.0.192/26"
+          ];
+
+          ips = [
+            "2a02:a313:43e4:7080::7dc5"
+            "192.168.0.10"
+          ];
+
+          externalIPs = [
+            "2a02:a313:43e4:7080::7dc5"
+          ];
+        };
       };
 
       services.tailscale.extraSetFlags = [
