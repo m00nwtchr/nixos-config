@@ -203,6 +203,9 @@
           };
         };
 
+        # Work around Cilium BPF FIB MTU accounting on tailscale0.
+        # Keep 20 bytes of headroom above the 1280-byte pod MTU.
+        # See https://github.com/cilium/cilium/issues/29583
         systemd.services.tailscaled.environment.TS_DEBUG_MTU = "1300";
         services.tailscale = {
           enable = true;
@@ -214,7 +217,6 @@
             "--snat-subnet-routes=false"
           ];
         };
-        # systemd.services.tailscaled.serviceConfig.Environment = ["TS_DEBUG_MTU=1420"];
 
         boot.kernelModules = [
           "ip6_tables"
