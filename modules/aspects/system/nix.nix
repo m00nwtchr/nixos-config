@@ -12,6 +12,8 @@
       "https://comfyui.cachix.org"
       "https://nix-amd-ai.cachix.org"
       "https://nkl-sofka.cachix.org"
+      "https://attic.naktis.eu/m00n"
+      "m00n:kbAQdFU/e4Vec5EnGwobPlNJ98r33SMjwkuWLV/h7lo="
     ];
 
     extra-trusted-public-keys = [
@@ -40,7 +42,7 @@
           "https://nix-amd-ai.cachix.org"
           "https://comfyui.cachix.org"
           "https://nkl-sofka.cachix.org"
-          # "https://attic.m00nlit.dev/m00n"
+          "https://attic.naktis.eu/m00n"
         ];
         trusted-public-keys = [
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="

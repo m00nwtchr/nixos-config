@@ -203,6 +203,7 @@
           };
         };
 
+        systemd.services.tailscaled.environment.TS_DEBUG_MTU = "1300";
         services.tailscale = {
           enable = true;
           useRoutingFeatures = "both";
@@ -222,6 +223,8 @@
           "ip6table_filter"
         ];
 
+        virtualisation.containers.enable = true;
+
         virtualisation.cri-o = {
           enable = false;
 
@@ -234,8 +237,6 @@
             crio.runtime.hooks_dir = ["/usr/share/containers/oci/hooks.d"];
           };
         };
-
-        virtualisation.containers.enable = true;
         virtualisation.containerd = {
           enable = true;
 
