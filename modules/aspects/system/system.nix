@@ -74,6 +74,10 @@
 
       programs.zsh.enable = true;
 
+      systemd.services.tailscaled.environment = {
+        TS_DEBUG_FIREWALL_MODE = "nftables";
+      };
+
       services.logrotate.checkConfig = false;
       services = {
         resolved = {
