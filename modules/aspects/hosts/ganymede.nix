@@ -404,6 +404,24 @@
         runtimes = ["${pkgs.crun}/bin/crun"]
       '';
 
+      networking.nftables.tables.tailscale_exit = {
+        family = "ip";
+        content = ''
+          chain postrouting {
+            type nat hook postrouting priority srcnat + 1;
+            policy accept;
+
+            iifname "tailscale0" oifname "lan0" \
+              ip daddr != {
+                10.0.0.0/8,
+                100.64.0.0/10,
+                172.16.0.0/12,
+                192.168.0.0/16
+              } counter masquerade
+          }
+        '';
+      };
+
       services.k3s = {
         extraFlags = [
           "--kube-controller-manager-arg=leader-elect=false"
