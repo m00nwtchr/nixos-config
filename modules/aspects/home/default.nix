@@ -108,14 +108,20 @@
         settings = {
           "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
         };
-        profiles.userjs = let
-          cssPath = "${pkgs.pywalfox-native}/${pkgs.python3.sitePackages}/pywalfox/assets/css";
-        in {
+
+        profiles.userjs = {
           path = "7tpqbfqq.userjs";
           isDefault = true;
-          userChrome = builtins.readFile "${cssPath}/userChrome.css";
-          userContent = builtins.readFile "${cssPath}/userContent.css";
         };
+      };
+
+      home.file = let
+        cssPath = "${pkgs.pywalfox-native}/${pkgs.python3.sitePackages}/pywalfox/assets/css";
+        cfg = config.programs.librewolf;
+        chromePath = "${cfg.profilesPath}/${cfg.profiles.userjs.path}/chrome";
+      in {
+        "${chromePath}/userChrome.css".source = "${cssPath}/userChrome.css";
+        "${chromePath}/userContent.css".source = "${cssPath}/userContent.css";
       };
 
       programs.mpv = {
