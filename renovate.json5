@@ -22,7 +22,6 @@
     enabled: true,
     extends: ["schedule:daily"],
     automerge: true,
-    prPriority: 10,
   },
 
   customManagers: [
@@ -58,6 +57,10 @@
       enabled: false,
     },
     {
+      matchUpdateTypes: ["lockFileMaintenance"],
+      prPriority: 10,
+    },
+    {
       matchManagers: ["cargo"],
       matchUpdateTypes: ["minor", "patch"],
       matchCurrentVersion: "!/^0\\./",
@@ -87,10 +90,7 @@
         installTools: {
           nix: {},
         },
-        commands: [
-          "nix run .#write-flake",
-          "nix flake lock",
-        ],
+        commands: ["nix run .#write-flake", "nix flake lock"],
         fileFilters: ["flake.nix", "flake.lock"],
       },
     },
