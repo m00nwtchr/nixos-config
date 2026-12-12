@@ -41,12 +41,6 @@
         rocmPackages.rocminfo
       ];
 
-      nixpkgs.overlays = [
-        (final: prev: {
-          rocmPackages = prev.rocmPackages.gfx1150;
-        })
-      ];
-
       programs.nix-ld.libraries = with pkgs.rocmPackages; [
         hipblas
         rocblas

@@ -89,7 +89,7 @@
 
             settings = {
               sandbox = true;
-              max-jobs = 1;
+              max-jobs = 4;
               cores = 0;
               builders-use-substitutes = true;
               auto-optimise-store = false;
@@ -466,7 +466,7 @@
             sshKey = config.sops.secrets."nix-builder-key".path;
 
             system = "x86_64-linux";
-            maxJobs = 2;
+            maxJobs = 4;
             speedFactor = 2;
 
             supportedFeatures = [
