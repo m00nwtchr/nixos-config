@@ -6,10 +6,10 @@
 }: {
   den.default = {
     nixos = {
-      system.stateVersion = "26.11";
+      system.stateVersion = lib.mkDefault "26.11";
     };
     homeManager = {
-      home.stateVersion = "26.11";
+      home.stateVersion = lib.mkDefault "26.11";
     };
   };
 

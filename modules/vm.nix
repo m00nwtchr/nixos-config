@@ -19,32 +19,22 @@
         imports = [
           "${modulesPath}/profiles/qemu-guest.nix"
         ];
-        system.stateVersion = config.system.nixos.release;
+        system.stateVersion = lib.mkForce config.system.nixos.release;
         disko.devices.disk.root.imageSize = "80G";
 
         boot.resumeDevice = lib.mkForce "";
-        disko.devices.disk.root.content.partitions.root.content = lib.mkForce {
-          type = "btrfs";
-          subvolumes = {
-            "@" = {
-              mountpoint = "/";
-              mountOptions = ["compress=zstd" "noatime"];
-            };
-            "@home" = {
-              mountpoint = "/home";
-              mountOptions = ["compress=zstd" "noatime"];
-            };
-            "@nix" = {
-              mountpoint = "/nix";
-              mountOptions = ["compress=zstd" "noatime"];
-            };
+        disko.devices.disk.root.content.partitions.root.content = let
+          root = config.disko.devices.disk.root.content.partitions.root.content;
+        in
+          lib.mkIf (root.type == "luks") (
+            lib.mkForce (
+              lib.filterAttrsRecursive
+              (name: _: !lib.hasPrefix "_" name && name != "device")
+              root.content
+            )
+          );
 
-            "@snapshots" = {
-              mountpoint = "/.snapshots";
-              mountOptions = ["compress=zstd" "noatime"];
-            };
-          };
-        };
+        hardware.nvidia-container-toolkit.enable = lib.mkForce false;
       };
     };
   };

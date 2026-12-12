@@ -127,10 +127,10 @@
         # zpools (spark, vault, …) alongside.
         disko.devices.zpool.rpool = {
           type = "zpool";
-          mode = lib.mkDefault null;
+          mode = lib.mkDefault "";
 
           options = {
-            ashift = lib.mkDefault 12;
+            ashift = lib.mkDefault "12";
           };
 
           rootFsOptions = {

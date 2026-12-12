@@ -221,7 +221,7 @@
       ...
     }: {
       networking.hostName = "ganymede";
-      system.stateVersion = lib.mkForce "24.11";
+      system.stateVersion = "24.11";
       networking.hostId = lib.mkForce "8504e2ee";
 
       boot.kernelParams = [];
