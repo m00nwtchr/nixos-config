@@ -11,6 +11,8 @@ keys:
   # Servers
   - &ganymede age18847yw0y9zrvf9gmeu2m62vhukpc653nddvyjeazlc9gxz8dyecqmwsyga
   - &beacon age1st7xhv6tx87lgh4prgr382uvau4tstqxzzjj2ds7vqr5qd7hu53qw5qt3z
+  # VMs
+  - &nix-builder age1yxqg39t8kfdj0yy702c3g7vm9um5llzkx6ws0ne7ht7h2ykmz5tshl4yx3
 creation_rules:
   - path_regex: ^secrets/k3s\.yaml$
     key_groups:
@@ -68,3 +70,7 @@ creation_rules:
     key_groups:
       - pgp: [*personal]
         age: [*tide]
+  - path_regex: ^hosts/nix-builder/secrets/.*\.(yaml|json|env|ini)$
+    key_groups:
+      - pgp: [*personal]
+        age: [*nix-builder]
