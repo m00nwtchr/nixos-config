@@ -74,6 +74,8 @@
       <system/k3s>
 
       <system/paseo-tap>
+      <system/nix-builder-tap>
+
       <hardware/ssh-tpm-agent>
 
       # den.aspects.vm

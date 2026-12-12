@@ -8,8 +8,13 @@
 
   den.hosts.x86_64-linux.kepler.microvm.guests = [
     den.hosts.x86_64-linux.paseo-vm
+    den.hosts.x86_64-linux.nix-builder-vm
   ];
   den.hosts.x86_64-linux.paseo-vm = {
+    intoAttr = [];
+    users = {};
+  };
+  den.hosts.x86_64-linux.nix-builder-vm = {
     intoAttr = [];
     users = {};
   };
