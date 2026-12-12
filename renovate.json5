@@ -88,8 +88,8 @@
           nix: {},
         },
         commands: [
-          "nix --extra-experimental-features 'nix-command flakes' --accept-flake-config run .#write-flake",
-          "nix --extra-experimental-features 'nix-command flakes' --accept-flake-config flake lock",
+          "nix run .#write-flake",
+          "nix flake lock",
         ],
         fileFilters: ["flake.nix", "flake.lock"],
       },
