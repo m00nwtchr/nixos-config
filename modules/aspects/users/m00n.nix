@@ -74,6 +74,15 @@
         sops.secrets."passwords/m00n".neededForUsers = true;
         users.groups.m00n.gid = 1000;
 
+        nixpkgs.overlays = [
+          (final: prev: {
+            # Disable training voice models (calibre dep chain)
+            piper-tts = prev.piper-tts.override {
+              withTrain = false;
+            };
+          })
+        ];
+
         # memlock unlimited for m00n
         security.pam.loginLimits = [
           {
