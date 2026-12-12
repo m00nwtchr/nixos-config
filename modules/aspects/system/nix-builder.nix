@@ -4,6 +4,37 @@
   __findFile ? __findFile,
   ...
 }: {
+  den.aspects.system.nix-cache = {
+    nixos = {config, ...}: {
+      sops.secrets."attic-pull-token" = {
+        sopsFile = inputs.self + "/secrets/attic.yaml";
+      };
+
+      sops.templates."nix-netrc" = {
+        content = ''
+          machine attic.naktis.eu
+          password ${config.sops.placeholder."attic-pull-token"}
+        '';
+
+        owner = "root";
+        mode = "0400";
+      };
+
+      nix.settings = {
+        extra-substituters = [
+          "https://attic.naktis.eu/nixos"
+        ];
+
+        extra-trusted-public-keys = [
+          "nixos:XloI9fSbKy5fi1VRRXo1in//jGt1lQr0Vp2AYQG1+fw="
+        ];
+
+        netrc-file = config.sops.templates."nix-netrc".path;
+        builders-use-substitutes = true;
+      };
+    };
+  };
+
   den.aspects.system.nix-builder = {
     nixos = {
       config,
@@ -11,7 +42,7 @@
       pkgs,
       ...
     }: let
-      atticCache = "naktis:m00n";
+      atticCache = "naktis:nixos";
 
       hasSecrets =
         builtins.pathExists

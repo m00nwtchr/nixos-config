@@ -25,6 +25,8 @@
     <system>
     <system/sops>
     # <system/vpn>
+    <system/nix-cache>
+
     <hardware/facter>
     <home-manager>
 

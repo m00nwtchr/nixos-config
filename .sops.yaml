@@ -22,7 +22,7 @@ creation_rules:
   - path_regex: ^secrets/.*\.(yaml|json|env|ini|txt)$
     key_groups:
       - pgp: [*personal]
-        age: [*kepler, *ember, *tide]
+        age: [*kepler, *ember, *tide, *ganymede]
   - path_regex: ^home/m00n/secrets/.*\.(yaml|json|env|ini|txt)$
     key_groups:
       - pgp: [*personal]
