@@ -33,7 +33,7 @@
         papers
 
         # bitwarden-desktop
-        # calibre
+        calibre
         opencloud-desktop
       ];
     };

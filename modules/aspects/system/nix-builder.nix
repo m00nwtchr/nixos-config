@@ -89,8 +89,8 @@
 
             settings = {
               sandbox = true;
-              max-jobs = 2;
-              cores = 4;
+              max-jobs = 1;
+              cores = 0;
               builders-use-substitutes = true;
               auto-optimise-store = false;
 
