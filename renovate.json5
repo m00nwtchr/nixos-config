@@ -22,6 +22,7 @@
     enabled: true,
     extends: ["schedule:daily"],
     automerge: true,
+    prPriority: 10,
   },
 
   customManagers: [
@@ -55,6 +56,17 @@
       matchManagers: ["nix"],
       matchUpdateTypes: ["!lockFileMaintenance"],
       enabled: false,
+    },
+    {
+      matchManagers: ["cargo"],
+      matchUpdateTypes: ["minor", "patch"],
+      matchCurrentVersion: "!/^0\\./",
+      automerge: true,
+    },
+    {
+      matchManagers: ["cargo"],
+      matchUpdateTypes: ["patch"],
+      automerge: true,
     },
 
     {
