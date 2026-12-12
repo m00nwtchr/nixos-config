@@ -255,7 +255,7 @@
               };
 
               server.connections.default = {
-                url = "https://<forgejo-host>";
+                url = "https://git.naktis.eu";
                 uuid = "50a4b898-2629-42b7-affc-49dad2b8a9c8";
               };
             };
