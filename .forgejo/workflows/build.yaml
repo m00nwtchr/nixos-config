@@ -3,6 +3,8 @@ name: Build NixOS configurations
 on:
   push:
     branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 jobs:
@@ -11,6 +13,8 @@ jobs:
 
     steps:
       - uses: https://data.forgejo.org/actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Validate flake
         run: nix flake check --no-build
@@ -20,6 +24,5 @@ jobs:
           nix-fast-build \
             --flake '.#checks.x86_64-linux' \
             --attic-cache naktis:nixos \
-            --skip-cached \
             --eval-workers 2 \
             --no-nom

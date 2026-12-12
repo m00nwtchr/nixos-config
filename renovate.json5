@@ -1,18 +1,86 @@
 {
-	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": [
-		"config:base",
-		":disableRateLimiting",
-        // ":automergeBranch",
-		":dependencyDashboard",
-		":semanticCommits",
-		":timezone(Europe/Warsaw)"
-	],
-    "lockFileMaintenance": {
-      "enabled": true,
-      "extends": ["schedule:daily"]
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    ":disableRateLimiting",
+    ":semanticCommits",
+    ":timezone(Europe/Warsaw)",
+  ],
+
+  automergeType: "pr",
+  platformAutomerge: true,
+  ignoreTests: false,
+  rebaseWhen: "behind-base-branch",
+  prConcurrentLimit: 1,
+  branchConcurrentLimit: 1,
+
+  nix: {
+    enabled: true,
+  },
+
+  lockFileMaintenance: {
+    enabled: true,
+    extends: ["schedule:daily"],
+    automerge: true,
+  },
+
+  customManagers: [
+    // Versioned GitHub flake inputs
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^modules/.*\\.nix$/"],
+      matchStrings: [
+        '# renovate: flake-file[ \\t]*\\r?\\n[ \\t]*(?:[\\w-]+\\.)*url\\s*=\\s*"github:(?<depName>[\\w.-]+/[\\w.-]+)/(?<currentValue>[^"\\s]+)"',
+      ],
+      datasourceTemplate: "github-tags",
+      versioningTemplate: "semver-coerced",
     },
-	"nix": {
-		"enabled": true
-	}
+
+    // Commit-pinned GitHub flake inputs
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^modules/.*\\.nix$/"],
+      matchStrings: [
+        '# renovate: flake-file branch=(?<currentValue>[^\\s]+)[ \\t]*\\r?\\n[ \\t]*(?:[\\w-]+\\.)*url\\s*=\\s*"github:(?<depName>[\\w.-]+/[\\w.-]+)/(?<currentDigest>[a-f0-9]{40})"',
+      ],
+      packageNameTemplate: "https://github.com/{{depName}}",
+      datasourceTemplate: "git-refs",
+      versioningTemplate: "git",
+    },
+  ],
+
+  packageRules: [
+    // Never let the native manager rewrite generated input URLs
+    {
+      matchManagers: ["nix"],
+      matchUpdateTypes: ["!lockFileMaintenance"],
+      enabled: false,
+    },
+
+    {
+      matchManagers: ["custom.regex"],
+      matchFileNames: ["modules/**/*.nix"],
+      matchUpdateTypes: ["minor", "patch", "digest"],
+      automerge: true,
+    },
+
+    // Regenerate the flake after changing its source declarations
+    {
+      matchManagers: ["custom.regex"],
+      matchFileNames: ["modules/**/*.nix"],
+      groupName: "Nix flake inputs",
+      groupSlug: "nix-inputs",
+      postUpgradeTasks: {
+        executionMode: "branch",
+        installTools: {
+          nix: {},
+        },
+        commands: [
+          "nix --extra-experimental-features 'nix-command flakes' --accept-flake-config run .#write-flake",
+          "nix --extra-experimental-features 'nix-command flakes' --accept-flake-config flake lock",
+        ],
+        fileFilters: ["flake.nix", "flake.lock"],
+      },
+    },
+  ],
 }
