@@ -13,51 +13,56 @@
     nixos = {lib, ...}: {
       # boot.kernelParams = ["resume_offset=219826038"];
 
-      # environment.etc.crypttab = {
-      #   mode = "0600";
-      #   text = ''
-      #     # <volume-name> <encrypted-device> [key-file] [options]
-      #     vault UUID=e2e5b425-b7ca-4bd0-aa69-44c4eb4eb890 /root/keyfile
-      #   '';
-      # };
+      environment.etc.crypttab = {
+        mode = "0600";
+        text = ''
+          # <volume-name> <encrypted-device> [key-file] [options]
+          vault UUID=e2e5b425-b7ca-4bd0-aa69-44c4eb4eb890 /root/keyfile
+        '';
+      };
 
       disko.devices.disk = {
-        # vault = {
-        #   device = "/dev/disk/by-id/wwn-0x50014ee2623a65bc";
-        #   type = "disk";
-        #   content = {
-        #     type = "gpt";
-        #     partitions = {
-        #       vault = {
-        #         size = "100%";
-        #         content = {
-        #           type = "luks";
-        #           name = "vault";
-        #           settings = {
-        #           };
-        #           initrdUnlock = false;
-        #           content = {
-        #             type = "btrfs";
-        #             subvolumes = {
-        #               "@Documents" = {
-        #                 mountpoint = "/home/m00n/Documents";
-        #                 mountOptions = ["compress=zstd" "noatime"];
-        #               };
-        #               "@Videos" = {
-        #                 mountpoint = "/home/m00n/Videos";
-        #                 mountOptions = ["compress=zstd" "noatime"];
-        #               };
-        #               "@Games" = {
-        #                 mountpoint = "/opt/Games";
-        #                 mountOptions = ["compress=zstd" "noatime"];
-        #               };
-        #             };
-        #           };
-        #         };
-        #       };
-        #     };
-        #   };
-        # };
+        vault = {
+          device = "/dev/disk/by-id/wwn-0x50014ee2623a65bc";
+          type = "disk";
+          content = {
+            type = "gpt";
+            partitions = {
+              vault = {
+                size = "100%";
+                content = {
+                  type = "luks";
+                  name = "vault";
+                  settings = {
+                  };
+                  initrdUnlock = false;
+                  content = {
+                    type = "btrfs";
+                    subvolumes = {
+                      "@Archive" = {
+                        mountpoint = "/mnt/archive";
+                        mountOptions = ["compress=zstd" "noatime"];
+                      };
+
+                      "@Documents" = {
+                        # mountpoint = "/home/m00n/Documents";
+                        mountOptions = ["compress=zstd" "noatime"];
+                      };
+                      "@Videos" = {
+                        # mountpoint = "/home/m00n/Videos";
+                        mountOptions = ["compress=zstd" "noatime"];
+                      };
+                      "@Games" = {
+                        # mountpoint = "/opt/Games";
+                        mountOptions = ["compress=zstd" "noatime"];
+                      };
+                    };
+                  };
+                };
+              };
+            };
+          };
+        };
       };
     };
   };
