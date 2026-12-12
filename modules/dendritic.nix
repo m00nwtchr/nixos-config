@@ -13,6 +13,10 @@
 
   _module.args.__findFile = den.lib.__findFile;
 
+  perSystem = {pkgs, ...}: {
+    formatter = pkgs.nixfmt;
+  };
+
   den.aspects.stable = {
     nixos = {
       host,
