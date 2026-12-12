@@ -24,6 +24,8 @@
       <system/vms>
       <system/gaming>
 
+      <system/nix-remote-builder>
+
       <hardware/mindrove>
 
       den.aspects.tide.disk

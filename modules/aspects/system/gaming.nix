@@ -79,6 +79,14 @@
         # self'.packages.duckstation
       ];
 
+      xdg.configFile."alsoft.conf".text = ''
+        [general]
+        channels = stereo
+        stereo-mode = headphones
+        stereo-encoding = hrtf
+        hrtf-mode = full
+      '';
+
       programs.prismlauncher = {
         enable = true;
         settings.JavaPath = lib.getExe pkgs.openjdk25;

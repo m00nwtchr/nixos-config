@@ -4,7 +4,8 @@
 {...}: {
   den.aspects.home.rclone = {
     homeManager = {pkgs, ...}: {
-      programs.rclone.enable = false;
+      home.sessionVariables.RCLONE_PASSWORD_COMMAND = "oo7-cli lookup --secret-only application=rclone";
+      programs.rclone.enable = true;
     };
   };
 }

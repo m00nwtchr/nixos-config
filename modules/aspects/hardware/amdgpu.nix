@@ -11,7 +11,21 @@
     nixos = {
       host,
       facter,
-    }:
+      pkgs,
+      config,
+      ...
+    }: let
+      ryzen-smu = config.boot.kernelPackages.ryzen-smu.overrideAttrs (old: {
+        postPatch =
+          (old.postPatch or "")
+          + ''
+            substituteInPlace smu.c \
+              --replace-fail \
+                'case 0x5D0008:' \
+                $'case 0x5D0008:\n    case 0x5D000B:'
+          '';
+      });
+    in
       lib.optionalAttrs (
         builtins.any (gpu: (gpu ? driver) && gpu.driver == "amdgpu") (
           if facter ? hardware && facter.hardware ? graphics_card
@@ -21,10 +35,19 @@
       ) {
         nixpkgs.config.rocmSupport = true;
 
+        hardware.cpu.amd.ryzen-smu.enable = false;
+        boot.kernelModules = ["ryzen-smu"];
+        boot.extraModulePackages = [ryzen-smu];
+
         hardware.amdgpu = {
           initrd.enable = true;
           opencl.enable = true;
         };
+
+        environment.systemPackages = with pkgs; [
+          ryzenadj
+          ryzen-smu
+        ];
       };
 
     dynamicVram.nixos = {config, ...}: let
