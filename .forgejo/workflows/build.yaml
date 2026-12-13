@@ -23,6 +23,22 @@ jobs:
         run: |
           nix-fast-build \
             --flake '.#checks.x86_64-linux' \
-            --attic-cache naktis:nixos \
             --eval-workers 2 \
             --no-nom
+
+          # nix-fast-build \
+          #   --flake '.#checks.x86_64-linux' \
+          #   --attic-cache naktis:nixos \
+          #   --eval-workers 2 \
+          #   --no-nom
+
+      # - name: Publish to Attic
+      #   continue-on-error: true
+      #   timeout-minutes: 10
+      #   run: |
+      #     set -o pipefail
+
+      #     nix eval --json '.#checks.x86_64-linux' \
+      #       --apply 'checks: map (check: check.outPath) (builtins.attrValues checks)' |
+      #       jq -r '.[]' |
+      #       xargs -r attic push --jobs 1 naktis:nixos
