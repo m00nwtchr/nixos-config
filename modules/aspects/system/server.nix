@@ -72,7 +72,7 @@
       '';
 
       services.kanidm = {
-        package = pkgs.kanidm_1_11;
+        package = pkgs.kanidm-latest;
         client.settings = {
           uri = "https://idm.naktis.eu";
         };

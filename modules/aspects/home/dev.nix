@@ -34,7 +34,7 @@
     }: {
       home.packages = with pkgs; [
         ansible
-        kanidm_1_11
+        kanidm-latest
 
         gh
         git-filter-repo
